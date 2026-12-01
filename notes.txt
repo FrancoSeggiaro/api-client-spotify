@@ -1,0 +1,33 @@
+En estas notas voy a ir registrando el paso a paso de como fui elaborando el proyecto.
+
+clone el repositorio en mi pc de forma local
+
+"git clone https://https://github.com/FrancoSeggiaro/api-client-spotify"
+
+instalar y actualizar dependencias del proyecto: 
+
+	sudo apt update
+	sudo apt install -y build-essential pkg-config libcurl4-openssl-dev libsqlite3-dev libcjson-dev
+	
+build-essential: gcc, make y herramientas básicas de compilación.
+pkg-config: ayuda a resolver flags de compilación/enlazado en caso de ser necesario.
+libcurl4-openssl-dev: headers y librería para peticiones HTTPS (OAuth token + endpoint de tracks).   
+libsqlite3-dev: headers y librería para crear/consultar la base SQLite.   
+libcjson-dev: parser/constructor JSON liviano en C (<cjson/cJSON.h>). 
+
+
+Para el flujo Client Credentials (https://accounts.spotify.com/api/token), necesito un Client ID y un Client Secret desde el Spotify Developer Dashboard.
+
+export SPOTIFY_CLIENT_ID="tu_client_id"
+export SPOTIFY_CLIENT_SECRET="tu_client_secret"
+
+también es necesario crearse una cuenta en spotify. 
+
+luego ir a Spotify Developer Dashboard -> crear una app
+
+rellenamos todos los datos (nombre, descripción, etc) 
+lo importante es que cuando pregunta "Which API/SDKs are you planning to use?" Se marque "API web" 
+se aceptan terminos y condiciones del servicio. y luego ya se podrá consultar la client id y la client secret
+
+
+
