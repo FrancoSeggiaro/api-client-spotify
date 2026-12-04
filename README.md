@@ -149,4 +149,4 @@ Implementation is currently in progress.
 
 This project is intended for educational purposes.
 
-The worker acts only as a consumer of public information and does not modify Wikipedia content.
+The worker acts only as a consumer of public information and does not modify content.
