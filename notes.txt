@@ -30,4 +30,30 @@ lo importante es que cuando pregunta "Which API/SDKs are you planning to use?" S
 se aceptan terminos y condiciones del servicio. y luego ya se podrá consultar la client id y la client secret
 
 
+vamos a crear un .gitignore y .env que dentro tenga las credenciales que conseguimos antes (client id y client secret)
 
+	primero creamos el .env : simplemente hacemos "vim .env"
+	y le ingresamos el siguiente contenido
+		SPOTIFY_CLIENT_ID= *clave id*
+		SPOTIFY_CLIENT_SECRET= *clave secret*
+		
+	luego creamos el archivo .gitignore: "vim .gitignore"
+	y le ingresamos el siguiente contenido: 
+		.env
+		spotify_worker
+		*.db
+		*.db-journal
+		
+PORQUE ESOS 4? 
+1).env -> es donde estan las credenciales
+
+2)spotify-worker: Es el archivo ejecutable compilado que genera el Makefile al correr make. En Git se guarda el código (.c, .h, Makefile), no los binarios compilados, porque cambian según la máquina y se pueden volver a generar con make.
+
+3)*.db -> esos serian todos archivos relacionados con mi db local, lo cual no corresponde subirlo a github
+
+4)*.db-journal -> Es un archivo temporal auxiliar que crea SQLite mientras escribe o modifica una base de datos para garantizar la integridad de las transacciones. Suele aparecer y desaparecer automáticamente, por lo que no conviene versionarlo.
+		
+a partir de ahora, cada vez que habra una terminal para trabajar en el proyecto tengo que ingresar el siguiente comando:
+	"set -a && source .env && set +a"
+		
+Esto carga las variables en la sesión actual de Ubuntu para que ./spotify_worker las lea con getenv().
