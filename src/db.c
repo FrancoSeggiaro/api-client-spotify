@@ -6,7 +6,6 @@
 #include <string.h>
 
 static const char *SCHEMA_SQL =
-    "PRAGMA foreign_keys = ON;"
     "CREATE TABLE IF NOT EXISTS assets ("
     "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
     "    asset_uri TEXT UNIQUE NOT NULL,"
@@ -37,6 +36,14 @@ int db_open_and_init(const char *db_path, sqlite3 **out_db) {
     }
 
     char *err_msg = NULL;
+    if (sqlite3_exec(db, "PRAGMA foreign_keys = ON", NULL, NULL, &err_msg) != SQLITE_OK) {
+        fprintf(stderr, "Error al activar foreign_keys SQLite: %s\n",
+                err_msg ? err_msg : "error desconocido");
+        sqlite3_free(err_msg);
+        sqlite3_close(db);
+        return -1;
+    }
+	
     if (sqlite3_exec(db, SCHEMA_SQL, NULL, NULL, &err_msg) != SQLITE_OK) {
         fprintf(stderr, "Error al inicializar esquema SQLite: %s\n",
                 err_msg ? err_msg : "error desconocido");
@@ -44,10 +51,17 @@ int db_open_and_init(const char *db_path, sqlite3 **out_db) {
         sqlite3_close(db);
         return -1;
     }
-
+	
     *out_db = db;
     return 0;
 }
+
+void db_close(sqlite3 *db){
+	if(db){
+		sqlite3_close(db);
+	}
+}
+
 
 int db_upsert_asset(
     sqlite3 *db,

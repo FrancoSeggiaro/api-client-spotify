@@ -21,5 +21,7 @@ int db_upsert_asset(
 	const char *provider,
 	const char *meta_payload );
 
+void db_close(sqlite3 *db);
+
 #endif
 

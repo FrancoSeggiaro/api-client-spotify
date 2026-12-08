@@ -63,7 +63,7 @@ int main(int argc, char **argv) {
 cleanup:
     spotify_track_free(&track);
     free(token);
-    if (db) sqlite3_close(db);
+    db_close(db);
     curl_global_cleanup();
     return exit_code;
 }
