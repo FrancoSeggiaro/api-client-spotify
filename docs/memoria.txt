@@ -53,14 +53,14 @@ PORQUE ESOS 4?
 
 4)*.db-journal -> Es un archivo temporal auxiliar que crea SQLite mientras escribe o modifica una base de datos para garantizar la integridad de las transacciones. Suele aparecer y desaparecer automáticamente, por lo que no conviene versionarlo.
 		
-a partir de ahora, cada vez que habra una terminal para trabajar en el proyecto tengo que ingresar el siguiente comando:
+a partir de ahora, cada vez que abra una terminal para trabajar en el proyecto tengo que ingresar el siguiente comando:
 	"set -a && source .env && set +a"
 		
 Esto carga las variables en la sesión actual de Ubuntu para que ./spotify_worker las lea con getenv().
 
 En la primer corrida de prueba, el makefile mostro algunos errores de sintaxis y problemas de warning con una funcion con la que se copiaba el token
 
-se corrigieron los errors y se implemento una funcion propia (dup_str) para solucionarlo.
+se corrigieron los errores y se implemento una funcion propia (dup_str) para solucionarlo.
 
 en la siguiente prueba todo funciono perfecto pero no pudimos obtener los metadatos de un track dado que la respuesta fut "http error 403", por politica de spotify para desarrollar una api hay que tener plan premium.
 
