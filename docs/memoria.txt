@@ -64,4 +64,9 @@ se corrigieron los errors y se implemento una funcion propia (dup_str) para solu
 
 en la siguiente prueba todo funciono perfecto pero no pudimos obtener los metadatos de un track dado que la respuesta fut "http error 403", por politica de spotify para desarrollar una api hay que tener plan premium.
 
+Previo a contratar el paquete Premium de Spotify para solucionar el problema del error 403, se realiza una mejora en la documentación del proyecto. 
+	1- Se cambia el nombre del archivo "notes.txt" por "memoria.txt"
+	2- Se crea un directorio "docs" donde se colocaran todos lo relacionado a la documentación (incluido este mismo).
+	3- Dentro de "docs" se crea un directorio "ADR" para dejar registro explicito de inconvenientes y decisiones tomadas frente a los mismos. 
+
 
