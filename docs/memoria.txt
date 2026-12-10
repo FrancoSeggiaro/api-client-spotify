@@ -69,4 +69,120 @@ Previo a contratar el paquete Premium de Spotify para solucionar el problema del
 	2- Se crea un directorio "docs" donde se colocaran todos lo relacionado a la documentación (incluido este mismo).
 	3- Dentro de "docs" se crea un directorio "ADR" para dejar registro explicito de inconvenientes y decisiones tomadas frente a los mismos. 
 
+Ya se contrato el paquete premium de spotify por lo tanto deberiamos poder dar una corrida de prueba, se realizara de la siguiente forma: 
 
+Desde la terminal de ubuntu ingresaremos los siguientes comandos:
+
+	1) "set -a && source .env && set +a" para cargar las credenciales como variables locales
+	2) "make clean && make" para generar el worker (lo volveremos a generar ya que hicimos algunos debugueos desde la ultima prueba)
+	3) "./spotify_worker 4PTG3Z6ehGkBFm3T0YwG36 ./test.db" es el test para ver si podemos comunicarnos con el servidor de sporify
+	4) sqlite3 ./test.db "SELECT id, asset_uri, title, entity, provider, updated_at FROM assets;"
+	   sqlite3 ./test.db "SELECT id, asset_id, changed_at FROM assets_history;"
+	   
+	   ambos comandos para chequear que efectivamente pudimos guardar los datos.
+	  
+Resultado del test: (copia de la salida de la consola)
+
+franco@franco-Lenovo-G50-70:~$ cd api-client-spotify/
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ set -a && source .env && set +a
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ make clean && make
+rm -f spotify_worker
+gcc -Wall -Wextra -std=c11 -g -o spotify_worker src/main.c src/auth.c src/spotify.c src/db.c -lcurl -lsqlite3 -lcjson
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ ./spotify_worker 4PTG3Z6ehGkBFm3T0YwG36 ./test.db
+Error HTTP 404 al consultar track '4PTG3Z6ehGkBFm3T0YwG36': {"error": {"status": 404, "message": "Resource not found" } }
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ 
+
+Podemos observar que compilo sin un solo warning y que la autenticación funciono, se considera progreso. 
+
+Qué fallo que nos devolvio un error 404? el track ID "4PTG3Z6ehGkBFm3T0YwG3" lo puse como ejemplo en el contrato
+como el ID no era real simplemente devolvio 404 "Resource not found" 
+
+vamos a obtener un Track ID real para chequear que pudimos traer algo: 
+
+1) abrir la cuenta de spotify
+2) seleccionar una cancion cualquiera (en mi caso "bebamos de las copas lindas" del Indio Solari)
+3) si observamos la URL, veremos que el trackID de esa cancion figura en el mismo
+
+	"https://open.spotify.com/intl-es/track/4Y4L5GF7BYdjgbcfmXaTo2" 
+
+entonces Track ID de "bebamos de las copas lindas" es 4Y4L5GF7BYdjgbcfmXaTo2
+
+Ahora volveremos a realizar el test. Comenzaremos del paso 3 (ya que las variables estan cargadas y el worker compilado)
+cambiando el track ID de ejemplo por el real.
+	
+	"./spotify_worker 4Y4L5GF7BYdjgbcfmXaTo2 ./test.db"
+	
+Salida de la consola: 
+
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ ./spotify_worker 4Y4L5GF7BYdjgbcfmXaTo2 ./test.db
+[INSERTADO] spotify:track:4Y4L5GF7BYdjgbcfmXaTo2 -> "Bebamos de las Copas Lindas"
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ 
+
+Podemos ver que la prueba arranco bien, ahora pasamos al paso 4: 
+	   
+	   sqlite3 ./test.db "SELECT id, asset_uri, title, entity, provider, updated_at FROM assets;"
+	   sqlite3 ./test.db "SELECT id, asset_id, changed_at FROM assets_history;"
+	  
+Con esto chequeamos que los datos se hayan guardados correctamente en nuetra base de datos local. 
+
+Salida de la consola:
+
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ sqlite3 ./test.db "SELECT id, asset_uri, title, entity, provider, updated_at FROM assets;"
+No se ha encontrado la orden «sqlite3», pero se puede instalar con:
+sudo apt install sqlite3
+
+Por lo visto nos olvidamos de instalar una dependencia.
+
+ sudo apt update && sudo apt install -y sqlite3
+ 
+ actualizamos e instalamos sqlite3 y volvemos a intentarlo:
+ 
+ franco@franco-Lenovo-G50-70:~/api-client-spotify$ sqlite3 ./test.db "SELECT id, asset_uri, title, entity, provider, updated_at FROM assets;"
+1|spotify:track:4Y4L5GF7BYdjgbcfmXaTo2|Bebamos de las Copas Lindas|track|spotify|2026-12-10 16:32:36
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ sqlite3 ./test.db "SELECT id, asset_id, changed_at FROM assets_history;"
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ 
+
+El segundo comando no retorno nada, pero eso esta bien. 
+
+ En nuestra implementación de db_upsert_asset, la tabla assets_history solo recibe una fila cuando ya existe un registro con el mismo asset_uri en assets y el nuevo meta_payload es distinto al anterior (strcmp(old_payload, meta_payload) != 0). Como es la primera vez que insertas spotify:track:4Y4L5GF7BYdjgbcfmXaTo2, se creó directamente en assets (con id = 1) y no había un estado previo que archivar.
+
+ Para que el test sea completo vamos a simular un cambio en el pay_load:
+ 
+ 	1) modificar el meta_payload actual en ./test.db
+ sqlite3 ./test.db "UPDATE assets SET meta_payload = replace(meta_payload, 'Bebamos de las Copas Lindas', 'Bebamos de las Copas Lindas (viejo)') WHERE asset_uri = 'spotify:track:4Y4L5GF7BYdjgbcfmXaTo2';"
+ 
+ Como el código compara old_payload y meta_payload como texto exacto, cualquier diferencia en meta_payload hara que detecte un cambio.
+ 
+ 	2) volver a ejecutar spotify_worker
+Al correrlo de nuevo, debería ver que el meta_payload guardado en assets ya no coincide con el que devuelve Spotify, mover ese payload alterado a assets_history y pisar assets con el JSON fresco de la API
+
+volvemos a ejecutar el comando " ./spotify_worker 4Y4L5GF7BYdjgbcfmXaTo2 ./test.db "
+
+Salida de la terminal: 
+
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ sqlite3 ./test.db "UPDATE assets SET meta_payload = replace(meta_payload, 'Bebamos de las Copas Lindas', 'Bebamos de las Copas Lindas (viejo)') WHERE asset_uri = 'spotify:track:4Y4L5GF7BYdjgbcfmXaTo2';"
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ ./spotify_worker 4Y4L5GF7BYdjgbcfmXaTo2 ./test.db
+[ACTUALIZADO + HISTORIAL] spotify:track:4Y4L5GF7BYdjgbcfmXaTo2 -> "Bebamos de las Copas Lindas"
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ 
+
+podemos ver que nos informa que en efecto hubo una actualización en el historial.
+Ahora corremos el comando " sqlite3 ./test.db "SELECT id, asset_id, changed_at FROM assets_history;" "
+Para poder confirmar esto
+
+Salida de la terminal:
+
+franco@franco-Lenovo-G50-70:~/api-client-spotify$ sqlite3 ./test.db "SELECT id, asset_id, changed_at FROM assets_history;"
+1|1|2026-12-10 16:55:43
+
+Podemos concluir que el primer test fue un exito. 
+
+
+
+ 
+ 
+
+
+
+
+
+		
