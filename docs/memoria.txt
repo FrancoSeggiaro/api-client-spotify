@@ -178,7 +178,17 @@ Podemos concluir que el primer test fue un exito.
 
 
 
- 
+comandos para el manejo de la api: 
+
+	1) instanciar variables globales: "set -a && source .env && set +a"
+	2) traer datos de spotify: "./spotify_worker <TRACK_ID> <RUTA DE BASE DE DATOS> " Nota: dar la ruta de la db es opcional
+	3) consultar contenido en db: sqlite3 <Ruta db> <comando select de sql>"
+		recordar que va ha haber 2 tablas en la base de datos (assets_history, el historial y assets, la tabla donde se guardan los datos actuales)
+		
+		3.1)comando para consultar todo el contenido de assets:
+			sqlite3 ./test.db "SELECT id, asset_uri, title, entity, provider, updated_at FROM assets;"
+		3.2)para consultar contenido de assets_history:
+			sqlite3 ./test.db "SELECT id, asset_id, changed_at FROM assets_history;"
  
 
 
