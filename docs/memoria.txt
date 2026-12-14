@@ -15,6 +15,27 @@ libcurl4-openssl-dev: headers y librería para peticiones HTTPS (OAuth token + e
 libsqlite3-dev: headers y librería para crear/consultar la base SQLite.   
 libcjson-dev: parser/constructor JSON liviano en C (<cjson/cJSON.h>). 
 
+ahora que ya tenemos las dependencias instaladas es necesario familiarizarse con dichas librerias
+para consultaremos las siguientes páginas: 
+
+	libcurl:
+		https://curl.se/libcurl/c/ 
+	cjson:
+		https://github.com/DaveGamble/cJSON 
+		https://www.geeksforgeeks.org/c/cjson-json-file-write-read-modify-in-c/
+	sqlite3:
+		https://sqlite.org/cli.html
+	
+	y finalmente necesitamos leer el contrato de spotify para saber como armar las cabeceras http
+que vamos a enviar tanto para autentificarnos o pedir metadatos de una cancion:
+	para autenticacion:
+		https://developer.spotify.com/personal/documentation/web-api/tutorials/getting-started
+	La lectura conviene comenzarla desde el siguiente link:
+		https://developer.spotify.com/personal/documentation/web-api
+
+Los bloques de codigo seran diferente a los que figuran en la documentacion (lo cual es logico por que son ejemplos)
+pero de esos mismo bloques aprenderemos la estructura de las cabeceras de las peticiones http que realizaremos al 
+servidor de la api de spotify.
 
 Para el flujo Client Credentials (https://accounts.spotify.com/api/token), necesito un Client ID y un Client Secret desde el Spotify Developer Dashboard.
 
